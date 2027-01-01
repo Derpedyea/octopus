@@ -1,0 +1,9 @@
+repositories {
+	mavenCentral()
+	maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies { compileOnly "io.papermc.paper:paper-api:${paper_api_version}" }
+
+// Without this, Paper assumes the plugin uses Spigot's names for server internals and rewrites its reflection.
+jar { manifest.attributes 'paperweight-mappings-namespace': 'mojang' }

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "octopus",
+  "version": "${version}",
+  "name": "Octopus",
+  "description": "Players whitelist themselves by entering their Minecraft username in Discord.",
+  "authors": ["derped_"],
+  "license": "MIT",
+  "icon": "assets/octopus/icon.png",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["dev.winter.octopus.OctopusFabric"]
+  },
+  "mixins": ["octopus.mixins.json"],
+  "depends": {
+    "minecraft": ">=${minecraft_min} <=${minecraft_max}",
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": "*",
+    "java": ">=${java_version}"
+  }
+}

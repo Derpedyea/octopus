@@ -2,7 +2,7 @@
 
 # Octopus
 
-Server-side Fabric mod for Minecraft 26.3. Players click a button in Discord, enter their username, and get whitelisted. Nobody else can join.
+Server-side mod and plugin for Fabric, NeoForge, Forge and Paper. Players click a button in Discord, enter their username, and get whitelisted. Nobody else can join.
 
 - **Java players** enter their username.
 - **Bedrock players** enter their gamertag with a dot in front, like `.Steve`. Needs [Geyser](https://modrinth.com/mod/geyser) and [Floodgate](https://modrinth.com/mod/floodgate) on the server.
@@ -10,8 +10,17 @@ Server-side Fabric mod for Minecraft 26.3. Players click a button in Discord, en
 
 ## Install
 
-1. Put the jar from the [latest release](https://github.com/Derpedyea/octopus/releases/latest) and [Fabric API](https://modrinth.com/mod/fabric-api) in the server's `mods/` folder. Needs Java 25.
-2. Start the server once. It creates `config/octopus.properties`.
+1. Download the jar for your server from the [latest release](https://github.com/Derpedyea/octopus/releases/latest):
+
+   | Server | Minecraft | Folder |
+   | --- | --- | --- |
+   | Paper, Folia, Purpur | 1.20.6 to 26.4.1 | `plugins/` |
+   | Fabric, with [Fabric API](https://modrinth.com/mod/fabric-api) | 1.20.1 to 1.21.8, 1.21.10 to 26.4.1 | `mods/` |
+   | NeoForge | 1.21.1, 1.21.10 to 26.4.1 | `mods/` |
+   | Forge | 1.20.1 | `mods/` |
+
+   The file name says which loader and Minecraft versions a jar is for.
+2. Start the server once. It creates `octopus.properties` in `config/`, or in `plugins/Octopus/` on Paper.
 3. Follow the guide at the top of that file, then restart.
 
 Installing it turns the whitelist on right away, so run `whitelist add <username>` in the console if you need in before the bot is set up.
@@ -29,12 +38,22 @@ With the OfflineJoin mod instead of Floodgate, set `dot-names=offlinejoin`. Dott
 ## Build
 
 ```sh
-./gradlew build    # build/libs/octopus-26.3-<version>.jar
+./gradlew build    # all jars, in build/libs/
 ```
+
+Needs Java 25. `./gradlew :paper:build` builds one; `./gradlew projects` lists them.
+
+| Folder | Contents |
+| --- | --- |
+| `common/` | The Discord bot, config and Bedrock lookup. No Minecraft code. |
+| `minecraft/` | Whitelist code shared by the mod loaders, one folder per version of Minecraft's API. |
+| `fabric/`, `neoforge/`, `forge/`, `paper/` | Entry point and metadata. Each `gradle.properties` inside is one jar. |
+
+To support a new Minecraft version, test the newest jar on it and raise `minecraft_max`. If Minecraft's API changed, add a folder with its own `gradle.properties` and list it in `settings.gradle`.
 
 ## Release
 
-Push a tag and GitHub Actions builds the jar with that version and publishes it:
+Push a tag and GitHub Actions builds the jars with that version and publishes them:
 
 ```sh
 git tag v1.0.1 && git push origin v1.0.1

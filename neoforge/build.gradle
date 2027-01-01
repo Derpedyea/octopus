@@ -1,0 +1,5 @@
+apply plugin: 'net.neoforged.moddev'
+
+neoForge { version = neoforge_version }
+
+nestBundled(configurations.jarJar)

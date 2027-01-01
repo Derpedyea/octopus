@@ -1,0 +1,15 @@
+// Minecraft is not obfuscated since 26.1.
+def remap = !minecraft_version.startsWith('26.')
+apply plugin: remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+nestBundled(configurations.include)
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	if (remap) {
+		mappings loom.officialMojangMappings()
+	}
+	def mod = remap ? 'modImplementation' : 'implementation'
+	add(mod, "net.fabricmc:fabric-loader:${fabric_loader_version}")
+	add(mod, "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
+}

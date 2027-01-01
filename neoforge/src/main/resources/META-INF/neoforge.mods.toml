@@ -1,0 +1,20 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "octopus"
+version = "${version}"
+displayName = "Octopus"
+description = "Players whitelist themselves by entering their Minecraft username in Discord."
+authors = "derped_"
+logoFile = "assets/octopus/icon.png"
+
+[[mixins]]
+config = "octopus.mixins.json"
+
+[[dependencies.octopus]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_range}"
+side = "SERVER"

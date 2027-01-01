@@ -1,0 +1,23 @@
+apply plugin: 'net.neoforged.moddev.legacyforge'
+
+legacyForge { version = forge_version }
+
+mixin {
+	add sourceSets.main, 'octopus.refmap.json'
+	config 'octopus.mixins.json'
+}
+
+nestBundled(configurations.jarJar)
+
+repositories { mavenCentral() }
+
+dependencies { annotationProcessor 'org.spongepowered:mixin:0.8.5:processor' }
+
+jar { manifest.attributes MixinConfigs: 'octopus.mixins.json' }
+
+// Only Forge has a refmap, and the other loaders would warn that it is missing.
+processResources {
+	filesMatching('octopus.mixins.json') {
+		filter { it.replace('"package"', '"refmap": "octopus.refmap.json",\n  "package"') }
+	}
+}

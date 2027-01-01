@@ -1,40 +1,69 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+	id 'net.neoforged.moddev' version "${moddev_version}" apply false
+	id 'net.neoforged.moddev.legacyforge' version "${moddev_version}" apply false
 }
 
-base { archivesName = "octopus-${minecraft_version}" }
+subprojects {
+	apply plugin: 'java'
 
-configurations {
-	bundled
-	implementation.extendsFrom bundled
-}
+	def minecraftVersions = [minecraft_min, minecraft_max].unique()
+	base.archivesName = "octopus-$loader-${minecraftVersions.join('-')}"
 
-dependencies {
-	minecraft "com.mojang:minecraft:${minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-	bundled("net.dv8tion:JDA:${jda_version}") {
-		// Only needed for voice.
-		exclude module: 'opus-java'
-		exclude module: 'tink'
-	}
-}
-
-// include() is not transitive, so JDA's own dependencies have to be added one by one. Minecraft ships slf4j.
-configurations.include.withDependencies { deps ->
-	configurations.bundled.incoming.resolutionResult.allComponents.each {
-		if (it.id instanceof ModuleComponentIdentifier && !it.id.module.endsWith('-bom') && it.id.module != 'slf4j-api') {
-			deps.add(project.dependencies.create(it.id.toString()))
+	def sources = ['common/src/main', "$loader/src/main"]
+	sourceSets.main {
+		java.srcDirs = sources.collect { rootProject.file("$it/java") }
+		resources.srcDirs = sources.collect { rootProject.file("$it/resources") }
+		if (project.hasProperty('minecraft_api')) {
+			java.srcDir rootProject.file("minecraft/$minecraft_api/java")
+			resources.srcDir rootProject.file('minecraft/resources')
 		}
 	}
-}
 
-processResources {
-	def props = [version: project.version, minecraft: minecraft_version]
-	inputs.properties props
-	filesMatching('fabric.mod.json') { expand props }
-	from('assets/icon.png') { into 'assets/octopus' }
-	from 'LICENSE'
-}
+	configurations {
+		bundled
+		compileOnly.extendsFrom bundled
+	}
 
-tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+	dependencies {
+		bundled("net.dv8tion:JDA:${jda_version}") {
+			// Only needed for voice.
+			exclude module: 'opus-java'
+			exclude module: 'tink'
+			// Minecraft ships it.
+			exclude module: 'slf4j-api'
+		}
+	}
+
+	// Nested jars are not transitive, so JDA's own dependencies have to be added one by one.
+	ext.nestBundled = { nested ->
+		nested.withDependencies { deps ->
+			configurations.bundled.incoming.resolutionResult.allComponents.each {
+				if (it.id instanceof ModuleComponentIdentifier && !it.id.module.endsWith('-bom')) {
+					deps.add(project.dependencies.create(it.id.toString()))
+				}
+			}
+		}
+	}
+
+	processResources {
+		def props = project.properties.findAll { it.key in [
+				'version', 'java_version', 'minecraft_min', 'minecraft_max', 'fabric_loader_version', 'jda_version'] }
+		props.minecraft_range = "[${minecraftVersions.join(',')}]".toString()
+		inputs.properties props
+		filesMatching(['fabric.mod.json', 'octopus.mixins.json', 'META-INF/*.toml', 'plugin.yml']) { expand props }
+		from(rootProject.file('assets/icon.png')) { into 'assets/octopus' }
+		from rootProject.file('LICENSE')
+	}
+
+	tasks.withType(JavaCompile).configureEach { options.release = java_version as int }
+
+	// Put every jar in the root build/libs.
+	tasks.register('collectJar', Copy) {
+		from layout.buildDirectory.dir('libs')
+		into rootProject.layout.buildDirectory.dir('libs')
+		dependsOn 'assemble'
+	}
+	build.dependsOn 'collectJar'
+}

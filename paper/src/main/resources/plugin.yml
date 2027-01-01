@@ -1,0 +1,9 @@
+name: Octopus
+version: '${version}'
+description: Players whitelist themselves by entering their Minecraft username in Discord.
+author: derped_
+main: dev.winter.octopus.OctopusPaper
+api-version: '1.20.6'
+folia-supported: true
+libraries:
+  - net.dv8tion:JDA:${jda_version}

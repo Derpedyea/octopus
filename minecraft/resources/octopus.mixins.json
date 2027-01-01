@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.winter.octopus.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "server": ["PlayerListMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
