@@ -10,7 +10,7 @@ Server-side Fabric mod for Minecraft 26.3. Players click a button in Discord, en
 
 ## Install
 
-1. Put the Octopus jar and [Fabric API](https://modrinth.com/mod/fabric-api) in the server's `mods/` folder. Needs Java 25.
+1. Put the jar from the [latest release](https://github.com/Derpedyea/octopus/releases/latest) and [Fabric API](https://modrinth.com/mod/fabric-api) in the server's `mods/` folder. Needs Java 25.
 2. Start the server once. It creates `config/octopus.properties`.
 3. Follow the guide at the top of that file, then restart.
 
@@ -30,4 +30,12 @@ With the OfflineJoin mod instead of Floodgate, set `dot-names=offlinejoin`. Dott
 
 ```sh
 ./gradlew build    # build/libs/octopus-26.3-<version>.jar
+```
+
+## Release
+
+Push a tag and GitHub Actions builds the jar with that version and publishes it:
+
+```sh
+git tag v1.0.1 && git push origin v1.0.1
 ```
