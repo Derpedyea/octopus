@@ -33,6 +33,8 @@ processResources {
 	def props = [version: project.version, minecraft: minecraft_version]
 	inputs.properties props
 	filesMatching('fabric.mod.json') { expand props }
+	from('assets/icon.png') { into 'assets/octopus' }
+	from 'LICENSE'
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 25 }

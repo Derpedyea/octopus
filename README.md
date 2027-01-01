@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.png" width="128" height="128" alt="">
 
 # Octopus
 
@@ -39,3 +39,7 @@ Push a tag and GitHub Actions builds the jar with that version and publishes it:
 ```sh
 git tag v1.0.1 && git push origin v1.0.1
 ```
+
+## License
+
+[MIT](LICENSE)

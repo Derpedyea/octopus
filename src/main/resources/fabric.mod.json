@@ -5,7 +5,8 @@
   "name": "Octopus",
   "description": "Players whitelist themselves by entering their Minecraft username in Discord.",
   "authors": ["derped_"],
-  "license": "All-Rights-Reserved",
+  "license": "MIT",
+  "icon": "assets/octopus/icon.png",
   "environment": "server",
   "entrypoints": {
     "server": ["dev.winter.octopus.Octopus"]
