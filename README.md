@@ -4,9 +4,9 @@
 
 Server-side Fabric mod for Minecraft 26.3. Players click a button in Discord, enter their username, and get whitelisted. Nobody else can join.
 
-All text players see in Discord can be changed in the config.
-
-Names with a dot, like `.Steve`, are whitelisted for the OfflineJoin mod, which lets offline players join an online-mode server. The default text calls these Bedrock names, but real Geyser/Floodgate players are not supported yet: Floodgate gives them different UUIDs.
+- **Java players** enter their username.
+- **Bedrock players** enter their gamertag with a dot in front, like `.Steve`. Needs [Geyser](https://modrinth.com/mod/geyser) and [Floodgate](https://modrinth.com/mod/floodgate) on the server.
+- All text players see in Discord can be changed in the config.
 
 ## Install
 
@@ -15,6 +15,16 @@ Names with a dot, like `.Steve`, are whitelisted for the OfflineJoin mod, which 
 3. Follow the guide at the top of that file, then restart.
 
 Installing it turns the whitelist on right away, so run `whitelist add <username>` in the console if you need in before the bot is set up.
+
+## Bedrock notes
+
+- If a gamertag is not found, the player should try to join once. They are turned away, but the server now knows them, so entering it in Discord again works until the next restart.
+- Players who linked their Bedrock account to a Java account enter their Java username, without a dot.
+- Keep Floodgate's default `username-prefix: "."` and `replace-spaces: true`.
+
+## Offline Java players
+
+With the OfflineJoin mod instead of Floodgate, set `dot-names=offlinejoin`. Dotted names then whitelist offline Java players, and capitals must match their launcher. These names are not verified, so anyone who knows one can join with it.
 
 ## Build
 

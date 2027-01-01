@@ -10,6 +10,7 @@
   "entrypoints": {
     "server": ["dev.winter.octopus.Octopus"]
   },
+  "mixins": ["octopus.mixins.json"],
   "depends": {
     "minecraft": "~${minecraft}",
     "fabricloader": ">=0.20.0",

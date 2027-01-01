@@ -70,7 +70,7 @@ class WhitelistBot extends ListenerAdapter {
 		}
 		TextInput username = TextInput.create(USERNAME, TextInputStyle.SHORT)
 				.setPlaceholder(config.fieldPlaceholder())
-				.setRequiredRange(1, 17)
+				.setRequiredRange(1, 18)
 				.build();
 		event.replyModal(Modal.create(ID, config.formTitle())
 				.addComponents(Label.of(config.fieldLabel(), config.fieldHint(), username))
@@ -83,15 +83,21 @@ class WhitelistBot extends ListenerAdapter {
 			return;
 		}
 		String username = event.getValue(USERNAME).getAsString().strip();
-		if (!username.matches("\\.?\\w{1,16}")) {
+		boolean bedrock = config.floodgate() && username.startsWith(".");
+		if (!username.matches(bedrock ? "\\.[\\p{L}\\p{N}_ #]+" : "\\.?\\w{1,16}")) {
 			event.reply(config.invalidMessage()).setEphemeral(true).queue();
 			return;
 		}
 
 		event.deferReply(true).queue();
-		Optional<NameAndId> player = username.startsWith(".")
-				? Optional.of(offlinePlayer(username))
-				: server.services().nameToIdCache().get(username);
+		Optional<NameAndId> player;
+		if (bedrock) {
+			player = BedrockLookup.find(username.substring(1));
+		} else if (username.startsWith(".")) {
+			player = Optional.of(offlinePlayer(username));
+		} else {
+			player = server.services().nameToIdCache().get(username);
+		}
 		if (player.isEmpty()) {
 			event.getHook().sendMessage(config.notFoundMessage()).queue();
 			return;
@@ -113,7 +119,7 @@ class WhitelistBot extends ListenerAdapter {
 		UserWhiteList whitelist = server.getPlayerList().getWhiteList();
 		if (!whitelist.isWhiteListed(player)) {
 			whitelist.add(new UserWhiteListEntry(player));
-			// Mojang cannot resolve offline names, so /whitelist remove only finds them in this cache.
+			// Mojang cannot resolve dotted names, so /whitelist remove only finds them in this cache.
 			server.services().nameToIdCache().add(player);
 			Octopus.LOGGER.info("{} ({}) whitelisted {}", discordName, discordId, player.name());
 		}
