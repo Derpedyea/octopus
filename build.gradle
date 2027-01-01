@@ -1,0 +1,38 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base { archivesName = "octopus-${minecraft_version}" }
+
+configurations {
+	bundled
+	implementation.extendsFrom bundled
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+	bundled("net.dv8tion:JDA:${jda_version}") {
+		// Only needed for voice.
+		exclude module: 'opus-java'
+		exclude module: 'tink'
+	}
+}
+
+// include() is not transitive, so JDA's own dependencies have to be added one by one. Minecraft ships slf4j.
+configurations.include.withDependencies { deps ->
+	configurations.bundled.incoming.resolutionResult.allComponents.each {
+		if (it.id instanceof ModuleComponentIdentifier && !it.id.module.endsWith('-bom') && it.id.module != 'slf4j-api') {
+			deps.add(project.dependencies.create(it.id.toString()))
+		}
+	}
+}
+
+processResources {
+	def props = [version: project.version, minecraft: minecraft_version]
+	inputs.properties props
+	filesMatching('fabric.mod.json') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
