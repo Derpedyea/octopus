@@ -1,4 +1,4 @@
-<img src="assets/icon.png" width="128" height="128" alt="">
+![An octopus pressing a "Get whitelisted" button and holding up whitelisted player names](assets/hero.png)
 
 # Octopus
 
